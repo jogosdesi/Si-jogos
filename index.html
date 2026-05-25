@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Missão SI - Kahoot Edition</title>
+<style>
+body{
+margin:0;
+font-family:Arial,Helvetica,sans-serif;
+background:linear-gradient(135deg,#0f172a,#1e3a8a);
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+min-height:100vh;
+padding:20px;
+}
+.container{
+width:100%;
+max-width:900px;
+background:rgba(255,255,255,0.08);
+padding:25px;
+border-radius:20px;
+backdrop-filter:blur(10px);
+}
+h1{color:#38bdf8}
+input{
+padding:12px;
+border-radius:10px;
+border:none;
+width:100%;
+margin:10px 0;
+font-size:1rem;
+}
+button{
+padding:14px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+font-size:1rem;
+}
+.start{background:#22c55e;color:white;width:100%}
+.answer{background:rgba(255,255,255,0.1);color:white;text-align:left;display:block;width:100%;margin:8px 0}
+.answer:hover{background:rgba(56,189,248,0.3)}
+.correct{background:#16a34a !important}
+.wrong{background:#dc2626 !important}
+.info{margin-top:15px;padding:15px;background:rgba(255,255,255,0.08);border-left:4px solid #38bdf8;display:none}
+.next{margin-top:10px;width:100%;background:#38bdf8;color:#0f172a;font-weight:bold;display:none}
+.timer{font-size:1.2rem;margin:10px 0;color:#fbbf24}
+.screen{display:none}
+.active{display:block}
+.center{text-align:center}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- START -->
+<div id="startScreen" class="screen active">
+<h1>🎮 Missão SI - Kahoot Edition</h1>
+<p>Modo competitivo estilo sala de aula</p>
+<input id="player" placeholder="Digite seu nome ou equipe" />
+<button class="start" onclick="startGame()">Começar</button>
+</div>
+
+<!-- GAME -->
+<div id="gameScreen" class="screen">
+<h1>⚡ Missão em andamento</h1>
+
+<div class="timer">⏱️ Tempo: <span id="time">10</span>s</div>
+
+<div id="question" style="font-size:1.3rem;margin:15px 0"></div>
+
+<div id="answers"></div>
+
+<div class="info" id="info"></div>
+<button class="next" id="nextBtn" onclick="next()">Próxima</button>
+</div>
+
+<!-- END -->
+<div id="endScreen" class="screen center">
+<h1>🏆 Resultado Final</h1>
+<p id="result"></p>
+<button onclick="location.reload()">Jogar novamente</button>
+</div>
+
+</div>
+
+<script>
+const questions=[
+{
+q:"O que é um Sistema de Informação (SI)?",
+a:[
+{t:"Conjunto de pessoas, dados e tecnologia que processa informações",c:true},
+{t:"Um celular",c:false},
+{t:"Rede social",c:false},
+{t:"Somente hardware",c:false}
+],i:"SI integra tecnologia e pessoas para gerar informação útil."
+},
+{
+q:"Função principal de um SI?",
+a:[
+{t:"Transformar dados em informação para decisões",c:true},
+{t:"Jogar online",c:false},
+{t:"Apagar dados",c:false},
+{t:"Desligar sistemas",c:false}
+],i:"SI ajuda na tomada de decisão."
+},
+{
+q:"Como SI ajuda PCD?",
+a:[
+{t:"Criando barreiras",c:false},
+{t:"Tecnologias acessíveis como leitores de tela",c:true},
+{t:"Ignorando acessibilidade",c:false},
+{t:"Limitando acesso",c:false}
+],i:"Tecnologia assistiva promove inclusão."
+},
+{
+q:"O que são golpes digitais?",
+a:[
+{t:"Fraudes para roubar dados ou dinheiro",c:true},
+{t:"Jogos online",c:false},
+{t:"Sites educativos",c:false},
+{t:"Aplicativos de estudo",c:false}
+],i:"Phishing e fraudes são comuns."
+},
+{
+q:"Como se proteger de golpes?",
+a:[
+{t:"Não clicar em links suspeitos",c:true},
+{t:"Compartilhar senha",c:false},
+{t:"Clicar em tudo",c:false},
+{t:"Ignorar segurança",c:false}
+],i:"Cuidado com links e mensagens."
+},
+{
+q:"Exemplo de SI na vida real?",
+a:[
+{t:"Bancos e aplicativos",c:true},
+{t:"Somente papel",c:false},
+{t:"Máquinas desligadas",c:false},
+{t:"Livros antigos apenas",c:false}
+],i:"SI está em apps, bancos e redes sociais."
+},
+{
+q:"O que é banco de dados?",
+a:[
+{t:"Armazenamento organizado de informações",c:true},
+{t:"Jogo",c:false},
+{t:"Rede social",c:false},
+{t:"Antivírus",c:false}
+],i:"BD organiza informações."
+},
+{
+q:"Qual linguagem comum em SI?",
+a:[
+{t:"Python",c:true},
+{t:"Inglês antigo",c:false},
+{t:"Desenho",c:false},
+{t:"Latim",c:false}
+],i:"Python é muito usada."
+},
+{
+q:"SI ajuda empresas como?",
+a:[
+{t:"Organizando decisões e dados",c:true},
+{t:"Atrapalhando tudo",c:false},
+{t:"Jogando dados fora",c:false},
+{t:"Ignorando clientes",c:false}
+],i:"Empresas usam SI para eficiência."
+},
+{
+q:"O que é phishing?",
+a:[
+{t:"Golpe digital para roubar informações",c:true},
+{t:"Peixe",c:false},
+{t:"Programa educativo",c:false},
+{t:"Rede social",c:false}
+],i:"Phishing engana usuários."
+}
+];
+
+let index=0;
+let score=0;
+let time=10;
+let timer;
+let player="";
+
+function startGame(){
+player=document.getElementById("player").value || "Jogador";
+document.getElementById("startScreen").classList.remove("active");
+document.getElementById("gameScreen").classList.add("active");
+load();
+}
+
+function load(){
+clearInterval(timer);
+time=10;
+document.getElementById("time").innerText=time;
+
+let q=questions[index];
+document.getElementById("question").innerText=q.q;
+let ans=document.getElementById("answers");
+ans.innerHTML="";
+
+q.a.forEach(r=>{
+let b=document.createElement("button");
+b.className="answer";
+b.innerText=r.t;
+if(r.c)b.dataset.c="true";
+b.onclick=select;
+ans.appendChild(b);
+});
+
+startTimer();
+}
+
+function startTimer(){
+timer=setInterval(()=>{
+time--;
+document.getElementById("time").innerText=time;
+if(time<=0){clearInterval(timer);lock();}
+},1000);
+}
+
+function select(e){
+clearInterval(timer);
+let b=e.target;
+let ok=b.dataset.c=="true";
+
+if(ok)score+=10;
+
+Array.from(document.getElementById("answers").children).forEach(x=>{
+if(x.dataset.c)x.classList.add("correct");
+x.disabled=true;
+});
+
+b.classList.add(ok?"correct":"wrong");
+
+document.getElementById("info").style.display="block";
+document.getElementById("info").innerText=questions[index].i;
+document.getElementById("nextBtn").style.display="block";
+}
+
+function lock(){
+Array.from(document.getElementById("answers").children).forEach(x=>{
+if(x.dataset.c)x.classList.add("correct");
+x.disabled=true;
+});
+document.getElementById("info").style.display="block";
+document.getElementById("info").innerText="Tempo esgotado!";
+document.getElementById("nextBtn").style.display="block";
+}
+
+function next(){
+index++;
+if(index<questions.length){
+document.getElementById("info").style.display="none";
+document.getElementById("nextBtn").style.display="none";
+load();
+}else{
+end();
+}
+}
+
+function end(){
+document.getElementById("gameScreen").classList.remove("active");
+document.getElementById("endScreen").classList.add("active");
+document.getElementById("result").innerText=`${player}, sua pontuação foi ${score} pontos!`;
+}
+</script>
+
+</body>
+</html>
